@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Riwayat Barang Masuk Keluar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="container py-5">
+
+        <div class="header-card mb-4">
+            <div>
+                <h1>Riwayat Stok</h1>
+                <p>Catat barang masuk dan barang keluar dari gudang.</p>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a th:href="@{/smartphone}" class="btn btn-secondary-custom">
+                    <i class="bi bi-arrow-left-circle"></i>
+                    Kembali
+                </a>
+
+                <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addLogModal">
+                    <i class="bi bi-plus-circle"></i>
+                    Tambah Riwayat
+                </button>
+
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-danger logout-btn">
+                        <i class="bi bi-box-arrow-left"></i>
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="search-card mb-4">
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" id="searchLogInput" class="form-control"
+                       placeholder="Cari merek, type, jenis, jumlah, keterangan, atau tanggal...">
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="stockLogTable">
+                    <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Tanggal</th>
+                        <th>Smartphone</th>
+                        <th>Storage</th>
+                        <th>RAM</th>
+                        <th>Jenis</th>
+                        <th>Jumlah</th>
+                        <th>Keterangan</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="log, iterStat : ${logs}">
+                        <td th:text="${iterStat.count}">1</td>
+
+                        <td th:text="${#temporals.format(log.tanggal, 'dd-MM-yyyy HH:mm')}">
+                            27-05-2026 12:00
+                        </td>
+
+                        <td>
+                            <strong th:text="${log.smartphone.merek}">Apple</strong>
+                            <span th:text="${' - ' + log.smartphone.type}"> - iPhone 12 Pro</span>
+                        </td>
+
+                        <td th:text="${log.smartphone.storage + ' GB'}">128 GB</td>
+                        <td th:text="${log.smartphone.ram + ' GB'}">6 GB</td>
+
+                        <td>
+                            <span th:if="${log.jenis == 'MASUK'}" class="badge bg-success">MASUK</span>
+                            <span th:if="${log.jenis == 'KELUAR'}" class="badge bg-danger">KELUAR</span>
+                        </td>
+
+                        <td th:text="${log.jumlah + ' item'}">10 item</td>
+                        <td th:text="${log.keterangan}">Barang baru</td>
+
+                        <td class="text-center">
+                            <form th:action="@{'/stock-log/delete/' + ${log.id}}"
+                                  method="post"
+                                  class="d-inline delete-log-form">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(logs)}">
+                        <td colspan="9" class="text-center text-muted py-4">
+                            Belum ada riwayat barang masuk atau keluar.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal Tambah Log -->
+<div class="modal fade" id="addLogModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content custom-modal">
+
+            <form th:action="@{/stock-log/add}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Riwayat Stok</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-3">
+
+                        <div class="col-md-12">
+                            <label class="form-label">Pilih Smartphone</label>
+                            <select name="smartphoneId" class="form-select" required>
+                                <option value="">-- Pilih Smartphone --</option>
+                                <option th:each="smartphone : ${smartphones}"
+                                        th:value="${smartphone.id}"
+                                        th:text="${smartphone.merek + ' - ' + smartphone.type + ' | ' + smartphone.storage + 'GB / ' + smartphone.ram + 'GB | Stok: ' + smartphone.stok}">
+                                    Apple - iPhone 12 Pro
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Jenis</label>
+                            <select name="jenis" class="form-select" required>
+                                <option value="MASUK">Barang Masuk</option>
+                                <option value="KELUAR">Barang Keluar</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Jumlah</label>
+                            <input type="number" name="jumlah" class="form-control" min="1" required>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">Keterangan</label>
+                            <textarea name="keterangan" class="form-control" rows="3"
+                                      placeholder="Contoh: pembelian barang baru, barang terjual, barang rusak, dll."></textarea>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn btn-primary-custom">
+                        Simpan Riwayat
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="successMessage" th:value="${success}">
+<input type="hidden" id="errorMessage" th:value="${error}">
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script th:src="@{/js/stock-log.js}"></script>
+
+</body>
+</html>

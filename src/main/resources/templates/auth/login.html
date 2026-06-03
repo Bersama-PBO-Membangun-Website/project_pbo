@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Inventaris Smartphone</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+
+<div class="auth-page">
+    <div class="auth-bg-circle circle-one"></div>
+    <div class="auth-bg-circle circle-two"></div>
+
+    <div class="auth-container">
+
+        <div class="auth-brand-panel">
+            <div class="brand-badge">
+                <i class="bi bi-phone"></i>
+                Inventory System
+            </div>
+
+            <h1>Inventaris Smartphone</h1>
+
+            <p>
+                Masuk untuk mengelola data smartphone, stok gudang, checkout barang,
+                riwayat stok, pencarian, dan sorting data.
+            </p>
+
+            <div class="auth-feature-list">
+                <div class="auth-feature-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    CRUD Smartphone
+                </div>
+
+                <div class="auth-feature-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Checkout Gudang
+                </div>
+
+                <div class="auth-feature-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Riwayat Stok
+                </div>
+
+                <div class="auth-feature-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Search & Sorting
+                </div>
+            </div>
+
+            <a href="/intro#anggota" class="auth-member-btn">
+                <i class="bi bi-people"></i>
+                Lihat Anggota Kelompok
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+
+                <h2>Login</h2>
+                <p>Masuk ke dashboard inventaris smartphone.</p>
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger custom-alert">
+                <i class="bi bi-exclamation-circle"></i>
+                Username/email atau password salah.
+            </div>
+
+            <div th:if="${param.logout}" class="alert alert-success custom-alert">
+                <i class="bi bi-check-circle"></i>
+                Logout berhasil.
+            </div>
+
+            <div th:if="${success}" class="alert alert-success custom-alert">
+                <i class="bi bi-check-circle"></i>
+                <span th:text="${success}"></span>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger custom-alert">
+                <i class="bi bi-exclamation-circle"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-person"></i>
+                        Username atau Email
+                    </label>
+
+                    <input type="text"
+                           name="username"
+                           class="form-control"
+                           placeholder="Masukkan username atau email"
+                           required
+                           autofocus>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-lock"></i>
+                        Password
+                    </label>
+
+                    <div class="password-box">
+                        <input type="password"
+                               name="password"
+                               id="loginPassword"
+                               class="form-control"
+                               placeholder="Masukkan password"
+                               required>
+
+                        <button type="button" class="toggle-password" data-target="loginPassword">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-auth">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Login
+                </button>
+
+                <a href="/intro#anggota" class="member-preview-btn">
+                    <span class="member-preview-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </span>
+
+                    <span class="member-preview-text">
+                        <strong>Lihat Anggota Kelompok 3</strong>
+                        <small>Nama dan NIM anggota project</small>
+                    </span>
+
+                    <i class="bi bi-arrow-right member-preview-arrow"></i>
+                </a>
+            </form>
+
+            <div class="auth-links">
+                <a th:href="@{/register}">
+                    <i class="bi bi-person-plus"></i>
+                    Register
+                </a>
+
+                <span>|</span>
+
+                <a th:href="@{/forgot-password}">
+                    <i class="bi bi-question-circle"></i>
+                    Lupa Password?
+                </a>
+            </div>
+
+            <div class="auth-footer-note">
+                Spring Boot • MySQL • Thymeleaf • Bootstrap 5 • SweetAlert2
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script th:src="@{/js/auth.js}"></script>
+</body>
+</html>
